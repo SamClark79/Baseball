@@ -1,9 +1,11 @@
 // Chalk Talk service worker — cache-first so the board works offline at the field.
-const CACHE = 'chalk-talk-v16';
+const CACHE = 'chalk-talk-v18';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
+// cache:'reload' skips the browser's HTTP cache (GitHub Pages sends max-age=600), so a
+// same-day update never precaches the previous build.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
